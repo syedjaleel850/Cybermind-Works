@@ -1,7 +1,7 @@
 // src/components/JobCard.jsx
 import React from 'react';
 import onsite from '../assets/onsite.png';
-import salary from '../assets/salary.png';
+import salary from '../assets/Salary.png';
 
 import work from '../assets/work.png';
 import { Briefcase, MapPin, IndianRupee, CheckCircle } from 'lucide-react';
