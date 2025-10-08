@@ -130,7 +130,7 @@ const FilterBar = ({ onFilterChange = () => {} }) => {
                 minLpa={0}
                 maxLpa={25}
                 stepLpa={0.5}
-                defaultValue={[0.0, 20.0]}
+                defaultValue={[0.0, 35.0]}
                 onRangeChange={handleSalaryRangeChange}
                 className="w-full"
               />
