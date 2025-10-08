@@ -41,19 +41,34 @@ app.use('*', (req, res) => {
 
 async function start() {
   try {
-    // Connect to MongoDB
-    await mongoose.connect(MONGODB_URI, { dbName: 'mern_app' });
-    console.log('✅ Connected to MongoDB');
+    // Connect to MongoDB with better options
+    await mongoose.connect(MONGODB_URI, {
+      serverSelectionTimeoutMS: 10000, // 10 seconds
+      socketTimeoutMS: 45000, // 45 seconds
+      bufferCommands: false,
+      maxPoolSize: 10,
+    });
+    console.log('✅ Connected to MongoDB Atlas');
     
-    app.listen(PORT, () => {
-      console.log(`🚀 API running on http://localhost:${PORT}`);
-      console.log(`📊 Health check: http://localhost:${PORT}/api/health`);
-      console.log(`💼 Jobs endpoint: http://localhost:${PORT}/api/jobs`);
-      console.log(`🗄️ Database: ${MONGODB_URI}`);
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`🚀 API running on port ${PORT}`);
+      console.log(`📊 Health check: /api/health`);
+      console.log(`💼 Jobs endpoint: /api/jobs`);
+      console.log(`🗄️ Database connected successfully`);
     });
   } catch (err) {
-    console.error('Failed to start server', err);
-    process.exit(1);
+    console.error('❌ Failed to start server:', err.message);
+    console.error('Full error:', err);
+    
+    // Don't exit immediately in production, try to start server without DB
+    if (process.env.NODE_ENV !== 'production') {
+      process.exit(1);
+    } else {
+      console.log('⚠️ Starting server without database connection...');
+      app.listen(PORT, '0.0.0.0', () => {
+        console.log(`🚀 API running on port ${PORT} (DB connection failed)`);
+      });
+    }
   }
 }
 
