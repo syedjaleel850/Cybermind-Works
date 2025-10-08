@@ -3,7 +3,7 @@ import axios from 'axios';
 // API service for job management
 // For production, set VITE_BACKEND_URL in your .env file
 // For example: VITE_BACKEND_URL='https://cybermind-works-rm3w.onrender.com'
-const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:4000';
+const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || 'https://cybermind-works-rm3w.onrender.com';
 
 // Create axios instance with default config
 const apiClient = axios.create({
@@ -75,7 +75,7 @@ class ApiService {
       if (filters.salaryMin !== undefined) params.salaryMin = filters.salaryMin;
       if (filters.salaryMax !== undefined) params.salaryMax = filters.salaryMax;
       
-      return await apiClient.get('/jobs', { params });
+      return await apiClient.get('/api/jobs', { params });
     } catch (error) {
       console.error('Failed to fetch jobs:', error);
       throw error;
@@ -84,7 +84,7 @@ class ApiService {
 
   async createJob(jobData) {
     try {
-      return await apiClient.post('/jobs', jobData);
+      return await apiClient.post('/api/jobs', jobData);
     } catch (error) {
       console.error('Failed to create job:', error);
       throw error;
@@ -93,7 +93,7 @@ class ApiService {
 
   async getJobById(id) {
     try {
-      return await apiClient.get(`/jobs/${id}`);
+      return await apiClient.get(`/api/jobs/${id}`);
     } catch (error) {
       console.error('Failed to fetch job:', error);
       throw error;
@@ -102,7 +102,7 @@ class ApiService {
 
   async updateJob(id, jobData) {
     try {
-      return await apiClient.put(`/jobs/${id}`, jobData);
+      return await apiClient.put(`/api/jobs/${id}`, jobData);
     } catch (error) {
       console.error('Failed to update job:', error);
       throw error;
@@ -111,7 +111,7 @@ class ApiService {
 
   async deleteJob(id) {
     try {
-      return await apiClient.delete(`/jobs/${id}`);
+      return await apiClient.delete(`/api/jobs/${id}`);
     } catch (error) {
       console.error('Failed to delete job:', error);
       throw error;
@@ -121,7 +121,7 @@ class ApiService {
   // Health check
   async healthCheck() {
     try {
-      return await apiClient.get('/health');
+      return await apiClient.get('/api/health');
     } catch (error) {
       console.error('Health check failed:', error);
       throw error;

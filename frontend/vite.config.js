@@ -11,14 +11,14 @@ export default defineConfig(({ mode }) => {
       host: true,
       proxy: {
         '/api': {
-          target: env.VITE_BACKEND_URL || 'http://localhost:4000',
+          target: env.VITE_BACKEND_URL || 'https://cybermind-works-rm3w.onrender.com',
           changeOrigin: true,
           secure: false,
           rewrite: (path) => path
         },
         // Add a catch-all for development
         '^/api/.*': {
-          target: env.VITE_BACKEND_URL || 'http://localhost:4000',
+          target: env.VITE_BACKEND_URL || 'https://cybermind-works-rm3w.onrender.com',
           changeOrigin: true,
           secure: false
         }
