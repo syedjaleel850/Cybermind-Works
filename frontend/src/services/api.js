@@ -1,21 +1,34 @@
 import axios from 'axios';
 
 // API service for job management
-// Use environment variable for base URL with fallback to relative URL
-const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || '/api';
-
-// Determine if we're using a full URL or a relative path
-const isFullUrl = API_BASE_URL.startsWith('http');
+// For production, set VITE_BACKEND_URL in your .env file
+// For example: VITE_BACKEND_URL='https://cybermind-works-rm3w.onrender.com'
+const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:4000';
 
 // Create axios instance with default config
 const apiClient = axios.create({
-  baseURL: isFullUrl ? API_BASE_URL : '/api',
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
   timeout: 10000, // 10 second timeout
-  withCredentials: !isFullUrl, // Only send credentials for same-origin requests
+  withCredentials: false,
 });
+
+// Request interceptor to add auth token if available
+apiClient.interceptors.request.use(
+  (config) => {
+    // You can add auth token here if needed
+    // const token = localStorage.getItem('token');
+    // if (token) {
+    //   config.headers.Authorization = `Bearer ${token}`;
+    // }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
 
 // Add response interceptor for better error handling
 apiClient.interceptors.response.use(
