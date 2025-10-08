@@ -79,7 +79,9 @@ class ApiService {
       if (filters.salaryMin !== undefined) params.salaryMin = filters.salaryMin;
       if (filters.salaryMax !== undefined) params.salaryMax = filters.salaryMax;
       
-      return await apiClient.get('/api/jobs', { params });
+      const response = await apiClient.get('/api/jobs', { params });
+      console.log('API Response:', response); // Add this line for debugging
+      return response.data; // Return just the data property
     } catch (error) {
       console.error('Failed to fetch jobs:', error);
       throw error;

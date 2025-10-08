@@ -11,15 +11,17 @@ function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  // Set initial filter values to show all jobs
   const [filters, setFilters] = useState({
     query: '',
     location: '',
     type: '',
-    salaryMin: 0,
-    salaryMax: 200,
+    salaryMin: 0, // Start with 0 to include all jobs
+    salaryMax: 100, // Set a reasonable upper limit
   });
-  // Set filtersActive to true by default to show all jobs initially
-  const [filtersActive, setFiltersActive] = useState(true);
+  
+  // Only apply filters when user interacts with them
+  const [filtersActive, setFiltersActive] = useState(false);
 
   // Define loadJobs function first
   const loadJobs = useCallback(async (filterParams = {}) => {
@@ -31,11 +33,20 @@ function App() {
       const jobsData = await ApiService.getAllJobs(filterParams);
       console.log('Jobs loaded successfully:', jobsData);
       
+      if (!Array.isArray(jobsData)) {
+        console.error('Expected jobsData to be an array but got:', jobsData);
+        throw new Error('Invalid jobs data format received from server');
+      }
+      
+      console.log(`Setting ${jobsData.length} jobs`);
       setJobs(jobsData);
       setFilteredJobs(jobsData);
     } catch (err) {
       console.error('Failed to load jobs:', err);
       setError(`Failed to load jobs: ${err.message}`);
+      // Set empty arrays to ensure UI shows no jobs instead of showing stale data
+      setJobs([]);
+      setFilteredJobs([]);
     } finally {
       setLoading(false);
     }
@@ -48,14 +59,27 @@ function App() {
 
   // Apply filters
   useEffect(() => {
-    // Always show all jobs when no filters are active
-    if (!filtersActive || 
-        (filters.query === '' && 
-         filters.location === '' && 
-         filters.type === '' && 
-         filters.salaryMin === 0 && 
-         filters.salaryMax === 200)) {
-      setFilteredJobs(jobs);
+    console.log('Applying filters:', filters);
+    console.log('Total jobs before filtering:', jobs.length);
+    
+    // If no filters are active, show all jobs
+    if (!filtersActive) {
+      console.log('No active filters, showing all jobs');
+      setFilteredJobs([...jobs]);
+      return;
+    }
+    
+    // If all filters are at their default values, show all jobs
+    const allFiltersDefault = 
+      filters.query === '' && 
+      filters.location === '' && 
+      filters.type === '' && 
+      filters.salaryMin === 0 && 
+      filters.salaryMax === 100;
+      
+    if (allFiltersDefault) {
+      console.log('All filters at default, showing all jobs');
+      setFilteredJobs([...jobs]);
       return;
     }
 

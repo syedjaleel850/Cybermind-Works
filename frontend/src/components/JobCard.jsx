@@ -37,8 +37,14 @@ const getLogo = (logoName, companyName) => {
 };
 
 const JobCard = ({ job }) => {
+  console.log('JobCard received job:', job);
   // Handle both MongoDB ObjectId and regular id formats
-  const jobId = job._id || job.id;
+  const jobId = job?._id || job?.id;
+  
+  if (!job) {
+    console.error('JobCard received null or undefined job prop');
+    return null;
+  }
   
   return (
     <div className="bg-white h-[360px] overflow-clip relative rounded-[12px] shadow-[0px_0px_14px_0px_rgba(211,211,211,0.15)] w-full max-w-[316px] mx-auto sm:w-[316px]">

@@ -10,27 +10,39 @@ const FilterBar = ({ onFilterChange = () => {} }) => {
     query: "",
     location: "",
     type: "",
-    salaryMin: 42, // monthly (k)
-    salaryMax: 100, // monthly (k)
+    salaryMin: 0, // Start with 0 to show all jobs initially
+    salaryMax: 100, // Set a reasonable upper limit
   });
+  const [isInitialRender, setIsInitialRender] = useState(true);
 
-  // helpers
+  // Convert monthly salary to LPA (Lakhs Per Annum)
   const monthlyToLPA = useCallback(
     (monthlyK) => ((monthlyK * 12) / 100).toFixed(1),
     []
   );
+
+  // Handle filter changes
   const handleChange = useCallback((field, value) => {
-    setFilters((prev) => ({ ...prev, [field]: value }));
+    setFilters(prev => {
+      const newFilters = { ...prev, [field]: value };
+      return newFilters;
+    });
+    setIsInitialRender(false);
   }, []);
 
+  // Only call onFilterChange when filters actually change, not on initial render
   useEffect(() => {
+    if (isInitialRender) return;
+    
     const converted = {
       ...filters,
       salaryMin: parseFloat(monthlyToLPA(filters.salaryMin)),
       salaryMax: parseFloat(monthlyToLPA(filters.salaryMax)),
     };
+    
+    console.log('FilterBar calling onFilterChange with:', converted);
     onFilterChange(converted);
-  }, [filters, monthlyToLPA, onFilterChange]);
+  }, [filters, monthlyToLPA, onFilterChange, isInitialRender]);
 
   const handleSalaryRangeChange = useCallback(({ minMonthly, maxMonthly }) => {
     const minK = Math.round(minMonthly / 1000);
