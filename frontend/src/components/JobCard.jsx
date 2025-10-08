@@ -6,33 +6,34 @@ import salary from '../assets/Salary.png';
 import work from '../assets/work.png';
 import { Briefcase, MapPin, IndianRupee, CheckCircle } from 'lucide-react';
 
-// A helper to dynamically get image paths from the assets folder
+// Import all logo images
+import amazonLogo from '../assets/amazon.png';
+import teslaLogo from '../assets/tesla.png';
+import swiggyLogo from '../assets/swiggy_logo.png';
+
+// A helper to get the correct logo based on company name
 const getLogo = (logoName, companyName) => {
   // If no logoName provided, try to determine from company name
   if (!logoName || logoName === 'default.png') {
-    const company = companyName?.toLowerCase();
-    if (company?.includes('tesla')) {
-      logoName = 'tesla.png';
-    } else if (company?.includes('swiggy')) {
-      logoName = 'swiggy_logo.png';
-    } else if (company?.includes('amazon')) {
-      logoName = 'amazon.png';
-    } else {
-      logoName = 'amazon.png'; // default fallback
+    const company = companyName?.toLowerCase() || '';
+    if (company.includes('tesla')) {
+      return teslaLogo;
+    } else if (company.includes('swiggy')) {
+      return swiggyLogo;
     }
+    return amazonLogo; // default fallback
   }
   
   // Handle different logo name formats
-  let actualLogoName = logoName;
-  if (logoName === 'swiggy.png') actualLogoName = 'swiggy_logo.png';
-  
-  try {
-    return new URL(`../assets/${actualLogoName}`, import.meta.url).href;
-  } catch (error) {
-    // Fallback to amazon logo if the specified logo doesn't exist
-    console.warn(`Logo not found: ${actualLogoName}, using fallback`);
-    return new URL(`../assets/amazon.png`, import.meta.url).href;
+  if (logoName === 'swiggy.png' || logoName === 'swiggy_logo.png') {
+    return swiggyLogo;
+  } else if (logoName === 'tesla.png') {
+    return teslaLogo;
+  } else if (logoName === 'amazon.png') {
+    return amazonLogo;
   }
+  
+  return amazonLogo; // default fallback
 };
 
 const JobCard = ({ job }) => {
