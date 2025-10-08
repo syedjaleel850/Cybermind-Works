@@ -18,7 +18,8 @@ function App() {
     salaryMin: 0,
     salaryMax: 200,
   });
-  const [filtersActive, setFiltersActive] = useState(false);
+  // Set filtersActive to true by default to show all jobs initially
+  const [filtersActive, setFiltersActive] = useState(true);
 
   // Define loadJobs function first
   const loadJobs = useCallback(async (filterParams = {}) => {
@@ -45,10 +46,15 @@ function App() {
     loadJobs({}); // Pass empty filters to get all jobs
   }, [loadJobs]);
 
-  // Apply filters only when filtersActive is true
+  // Apply filters
   useEffect(() => {
-    if (!filtersActive) {
-      // If no filters are active, show all jobs
+    // Always show all jobs when no filters are active
+    if (!filtersActive || 
+        (filters.query === '' && 
+         filters.location === '' && 
+         filters.type === '' && 
+         filters.salaryMin === 0 && 
+         filters.salaryMax === 200)) {
       setFilteredJobs(jobs);
       return;
     }
@@ -100,16 +106,10 @@ function App() {
   }, [jobs, filteredJobs]);
 
   const handleFilterChange = useCallback((newFilters) => {
-    // Check if any filter has a non-default value
-    const hasActiveFilters = 
-      newFilters.query !== '' ||
-      newFilters.location !== '' ||
-      newFilters.type !== '' ||
-      newFilters.salaryMin !== 0 ||
-      newFilters.salaryMax !== 200;
-    
-    setFiltersActive(hasActiveFilters);
     setFilters(newFilters);
+    // Always set filtersActive to true when any filter changes
+    // to ensure the filtering logic runs
+    setFiltersActive(true);
   }, []);
   
   const handleJobCreated = async (newJobData) => {
