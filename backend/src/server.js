@@ -15,7 +15,7 @@ const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://syedjaleel850_db_u
 // Configure CORS with specific origin
 const corsOptions = {
   origin: [
-    'https://cybermind-works-rm3w.onrender.com',
+    'https://cybermind-works-1.onrender.com/',
     'http://localhost:5173',
     'http://localhost:4000'
   ],
