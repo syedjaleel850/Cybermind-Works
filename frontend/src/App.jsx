@@ -1,0 +1,134 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import NavBar from './components/NavBar';
+import FilterBar from './components/FilterBar';
+import JobList from './components/JobList';
+import CreateJobModal from './components/CreateJobModal';
+import ApiService from './services/api';
+
+function App() {
+  const [jobs, setJobs] = useState([]);
+  const [filteredJobs, setFilteredJobs] = useState([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [filters, setFilters] = useState({
+    query: '',
+    location: '',
+    type: '',
+    salaryMin: 50, // 50k monthly (6 LPA)
+    salaryMax: 80, // 80k monthly (9.6 LPA)
+  });
+
+  // Define loadJobs function first
+  const loadJobs = useCallback(async (filterParams = {}) => {
+    try {
+      setLoading(true);
+      setError(null);
+      console.log('Loading jobs with filters:', filterParams);
+      
+      const jobsData = await ApiService.getAllJobs(filterParams);
+      console.log('Jobs loaded successfully:', jobsData);
+      
+      setJobs(jobsData);
+      setFilteredJobs(jobsData);
+    } catch (err) {
+      console.error('Failed to load jobs:', err);
+      setError(`Failed to load jobs: ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Load jobs from API
+  useEffect(() => {
+    loadJobs();
+  }, [loadJobs]);
+
+  // Apply filters locally for real-time updates
+  useEffect(() => {
+    const filtered = jobs.filter(job => {
+      // Filter by query (job title/role)
+      if (filters.query && !job.role?.toLowerCase().includes(filters.query.toLowerCase())) {
+        return false;
+      }
+      
+      // Filter by location
+      if (filters.location && job.location !== filters.location) {
+        return false;
+      }
+      
+      // Filter by job type
+      if (filters.type && job.jobType !== filters.type) {
+        return false;
+      }
+      
+      // Filter by salary range (LPA overlap)
+      if (filters.salaryMin !== undefined && filters.salaryMax !== undefined) {
+        return job.salaryMax >= filters.salaryMin && job.salaryMin <= filters.salaryMax;
+      }
+      
+      return true;
+    });
+    
+    setFilteredJobs(filtered);
+    console.log(`Filtered ${filtered.length} jobs out of ${jobs.length} total jobs`);
+  }, [filters, jobs]);
+
+  const handleFilterChange = useCallback((newFilters) => {
+    setFilters(newFilters);
+  }, []);
+  
+  const handleJobCreated = async (newJobData) => {
+    try {
+      console.log('Creating job with data:', newJobData);
+      
+      const newJob = await ApiService.createJob(newJobData);
+      console.log('Job created successfully:', newJob);
+      
+      setJobs(prevJobs => [newJob, ...prevJobs]);
+      setFilteredJobs(prevJobs => [newJob, ...prevJobs]);
+      setIsModalOpen(false);
+      
+      // Show success message
+      alert('Job created successfully!');
+    } catch (err) {
+      console.error('Failed to create job:', err);
+      alert(`Failed to create job: ${err.message}`);
+    }
+  };
+
+  return (
+    <div className="bg-[#fbfbff] relative min-h-screen">
+      {/* Header Container - NavBar + FilterBar */}
+      <div className="absolute bg-white left-1/2 overflow-visible shadow-[0px_0px_14px_0px_rgba(198,191,191,0.25)] top-0 translate-x-[-50%] w-full  h-auto lg:h-[214px]">
+        <NavBar onOpenCreateJobModal={() => setIsModalOpen(true)} />
+        <FilterBar onFilterChange={handleFilterChange} />
+      </div>
+      
+      {/* Main content */}
+      <main className="pt-[450px] sm:pt-[320px] lg:pt-[240px] px-4 sm:px-6 lg:px-8">
+        {loading ? (
+          <div className="flex justify-center items-center py-12">
+            <div className="text-lg text-gray-600">Loading jobs...</div>
+          </div>
+        ) : error ? (
+          <div className="flex justify-center items-center py-12">
+            <div className="text-lg text-red-600">{error}</div>
+          </div>
+        ) : (
+          <JobList jobs={filteredJobs} />
+        )}
+      </main>
+      
+      <CreateJobModal 
+        isOpen={isModalOpen} 
+        onClose={() => setIsModalOpen(false)}
+        onJobCreated={handleJobCreated}
+      />
+    </div>
+  );
+}
+
+
+
+export default App;

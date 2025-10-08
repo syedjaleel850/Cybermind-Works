@@ -1,0 +1,115 @@
+import axios from 'axios';
+
+// API service for job management
+// Use relative URL to work with Vite proxy and ngrok
+const API_BASE_URL = '/api';
+
+// Create axios instance with default config
+const apiClient = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  timeout: 10000, // 10 second timeout
+});
+
+// Add response interceptor for better error handling
+apiClient.interceptors.response.use(
+  (response) => response.data, // Return just the data
+  (error) => {
+    console.error('API Error:', error);
+    
+    if (error.response) {
+      // Server responded with error status
+      const message = error.response.data?.error || error.response.data?.message || `HTTP ${error.response.status}`;
+      throw new Error(message);
+    } else if (error.request) {
+      // Request was made but no response received
+      throw new Error('Network error - please check your connection');
+    } else {
+      // Something else happened
+      throw new Error(error.message || 'An unexpected error occurred');
+    }
+  }
+);
+
+class ApiService {
+  async request(endpoint, options = {}) {
+    try {
+      const response = await apiClient({
+        url: endpoint,
+        ...options,
+      });
+      return response;
+    } catch (error) {
+      console.error(`API request failed: ${endpoint}`, error);
+      throw error;
+    }
+  }
+
+  // Job-related API calls
+  async getAllJobs(filters = {}) {
+    try {
+      const params = {};
+      
+      if (filters.query) params.query = filters.query;
+      if (filters.location) params.location = filters.location;
+      if (filters.type) params.type = filters.type;
+      if (filters.salaryMin !== undefined) params.salaryMin = filters.salaryMin;
+      if (filters.salaryMax !== undefined) params.salaryMax = filters.salaryMax;
+      
+      return await apiClient.get('/jobs', { params });
+    } catch (error) {
+      console.error('Failed to fetch jobs:', error);
+      throw error;
+    }
+  }
+
+  async createJob(jobData) {
+    try {
+      return await apiClient.post('/jobs', jobData);
+    } catch (error) {
+      console.error('Failed to create job:', error);
+      throw error;
+    }
+  }
+
+  async getJobById(id) {
+    try {
+      return await apiClient.get(`/jobs/${id}`);
+    } catch (error) {
+      console.error('Failed to fetch job:', error);
+      throw error;
+    }
+  }
+
+  async updateJob(id, jobData) {
+    try {
+      return await apiClient.put(`/jobs/${id}`, jobData);
+    } catch (error) {
+      console.error('Failed to update job:', error);
+      throw error;
+    }
+  }
+
+  async deleteJob(id) {
+    try {
+      return await apiClient.delete(`/jobs/${id}`);
+    } catch (error) {
+      console.error('Failed to delete job:', error);
+      throw error;
+    }
+  }
+
+  // Health check
+  async healthCheck() {
+    try {
+      return await apiClient.get('/health');
+    } catch (error) {
+      console.error('Health check failed:', error);
+      throw error;
+    }
+  }
+}
+
+export default new ApiService();

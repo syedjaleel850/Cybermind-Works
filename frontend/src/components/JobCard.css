@@ -1,0 +1,129 @@
+.job-card {
+    position: relative;
+    width: 316px;
+    height: 360px;
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 0 14px rgba(211, 211, 211, 0.15);
+    overflow: hidden;
+    font-family: "Satoshi Variable", sans-serif;
+    color: #000;
+  }
+  
+  /* Logo box */
+  .logo-box {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    width: 83px;
+    height: 82px;
+    background: linear-gradient(180deg, #fefefd 0%, #f1f1f1 100%);
+    border: 1px solid #fff;
+    border-radius: 13px;
+    box-shadow: 0px 0px 10.25px rgba(148, 148, 148, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .logo-img {
+    width: 66px;
+    height: 66px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  
+  /* Job Title */
+  .job-title {
+    position: absolute;
+    top: 117px;
+    left: 16px;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 27px;
+    text-align: center;
+    color: #000;
+  }
+  
+  /* Job Info (experience, onsite, salary) */
+  .job-info {
+    position: absolute;
+    top: 160px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: #5a5a5a;
+  }
+  
+  .info-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  
+  .icon-box {
+    width: 17px;
+    height: 15px;
+    border: 1.6px solid #5a5a5a;
+    border-radius: 2px;
+  }
+  
+  /* Time Tag */
+  .time-tag {
+    position: absolute;
+    top: 16px;
+    left: 222px;
+    background-color: #b0d9ff;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+  }
+  
+  /* Job Description */
+  .job-desc {
+    position: absolute;
+    top: 202px;
+    left: 9px;
+    width: 300px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #555;
+    text-align: left;
+  }
+  
+  .job-desc ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+  
+  .job-desc li {
+    margin-bottom: 4px;
+  }
+  
+  /* Apply Button */
+  .apply-btn {
+    position: absolute;
+    top: 298px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 284px;
+    height: 46px;
+    background-color: #00aaff;
+    border: 1px solid #00aaff;
+    border-radius: 10px;
+    box-shadow: 0px 0px 14px rgba(93, 93, 93, 0.15);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  
+  .apply-btn:hover {
+    background-color: #0095dd;
+  }
