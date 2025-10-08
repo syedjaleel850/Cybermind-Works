@@ -15,8 +15,8 @@ function App() {
     query: '',
     location: '',
     type: '',
-    salaryMin: 50, // 50k monthly (6 LPA)
-    salaryMax: 80, // 80k monthly (9.6 LPA)
+    salaryMin: 0,  // Start from 0 to include all jobs
+    salaryMax: 200, // Increase max to include higher salaries
   });
 
   // Define loadJobs function first
@@ -46,33 +46,51 @@ function App() {
 
   // Apply filters locally for real-time updates
   useEffect(() => {
+    console.log('Applying filters:', filters);
+    console.log('Total jobs before filtering:', jobs.length);
+    
     const filtered = jobs.filter(job => {
-      // Filter by query (job title/role)
-      if (filters.query && !job.role?.toLowerCase().includes(filters.query.toLowerCase())) {
+      // Filter by query (job title/role/company)
+      if (filters.query && 
+          !job.role?.toLowerCase().includes(filters.query.toLowerCase()) &&
+          !job.company?.toLowerCase().includes(filters.query.toLowerCase())) {
         return false;
       }
       
       // Filter by location
-      if (filters.location && job.location !== filters.location) {
+      if (filters.location && 
+          !job.location?.toLowerCase().includes(filters.location.toLowerCase())) {
         return false;
       }
       
       // Filter by job type
-      if (filters.type && job.jobType !== filters.type) {
+      if (filters.type && job.jobType?.toLowerCase() !== filters.type.toLowerCase()) {
         return false;
       }
       
       // Filter by salary range (LPA overlap)
       if (filters.salaryMin !== undefined && filters.salaryMax !== undefined) {
-        return job.salaryMax >= filters.salaryMin && job.salaryMin <= filters.salaryMax;
+        // Convert salary strings to numbers for comparison
+        const jobSalaryMin = parseFloat(job.salary?.split('-')[0]) || 0;
+        const jobSalaryMax = parseFloat(job.salary?.split('-')[1]) || 0;
+        
+        // Check for overlap in salary ranges
+        const hasOverlap = jobSalaryMax >= filters.salaryMin && jobSalaryMin <= filters.salaryMax;
+        if (!hasOverlap) return false;
       }
       
       return true;
     });
     
-    setFilteredJobs(filtered);
     console.log(`Filtered ${filtered.length} jobs out of ${jobs.length} total jobs`);
+    setFilteredJobs(filtered);
   }, [filters, jobs]);
+  
+  // Debugging effect
+  useEffect(() => {
+    console.log('Current jobs state:', jobs);
+    console.log('Current filtered jobs:', filteredJobs);
+  }, [jobs, filteredJobs]);
 
   const handleFilterChange = useCallback((newFilters) => {
     setFilters(newFilters);
