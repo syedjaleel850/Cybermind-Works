@@ -79,12 +79,26 @@ class ApiService {
       if (filters.salaryMin !== undefined) params.salaryMin = filters.salaryMin;
       if (filters.salaryMax !== undefined) params.salaryMax = filters.salaryMax;
       
-      const response = await apiClient.get('/api/jobs', { params });
-      console.log('API Response:', response); // Add this line for debugging
-      return response.data; // Return just the data property
+      console.log('Making API request to /api/jobs with params:', params);
+      const response = await apiClient({
+        method: 'get',
+        url: '/api/jobs',
+        params
+      });
+      
+      console.log('Raw API response:', response);
+      
+      // The response is already the data we need due to the response interceptor
+      if (!Array.isArray(response)) {
+        console.error('Expected array of jobs but got:', response);
+        return [];
+      }
+      
+      return response;
     } catch (error) {
       console.error('Failed to fetch jobs:', error);
-      throw error;
+      // Return empty array instead of throwing to prevent app crash
+      return [];
     }
   }
 

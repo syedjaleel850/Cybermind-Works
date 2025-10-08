@@ -39,8 +39,13 @@ function App() {
       }
       
       console.log(`Setting ${jobsData.length} jobs`);
-      setJobs(jobsData);
-      setFilteredJobs(jobsData);
+      
+      // Make sure we have valid job data
+      const validJobs = jobsData.filter(job => job && (job._id || job.id));
+      console.log(`Found ${validJobs.length} valid jobs out of ${jobsData.length}`);
+      
+      setJobs(validJobs);
+      setFilteredJobs(validJobs);
     } catch (err) {
       console.error('Failed to load jobs:', err);
       setError(`Failed to load jobs: ${err.message}`);
