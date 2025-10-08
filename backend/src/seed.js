@@ -5,7 +5,7 @@ import Job from './models/Job.js';
 
 dotenv.config();
 
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/mern_app';
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://syedjaleel850_db_user:K2KBdwfYA5uaQJ9K@cluster0.br6jmcw.mongodb.net/jobportal?retryWrites=true&w=majority&appName=Cluster0';
 
 async function seed() {
   try {
