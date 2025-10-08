@@ -15,9 +15,10 @@ function App() {
     query: '',
     location: '',
     type: '',
-    salaryMin: 0,  // Start from 0 to include all jobs
-    salaryMax: 200, // Increase max to include higher salaries
+    salaryMin: 0,
+    salaryMax: 200,
   });
+  const [filtersActive, setFiltersActive] = useState(false);
 
   // Define loadJobs function first
   const loadJobs = useCallback(async (filterParams = {}) => {
@@ -41,11 +42,17 @@ function App() {
 
   // Load jobs from API
   useEffect(() => {
-    loadJobs();
+    loadJobs({}); // Pass empty filters to get all jobs
   }, [loadJobs]);
 
-  // Apply filters locally for real-time updates
+  // Apply filters only when filtersActive is true
   useEffect(() => {
+    if (!filtersActive) {
+      // If no filters are active, show all jobs
+      setFilteredJobs(jobs);
+      return;
+    }
+
     console.log('Applying filters:', filters);
     console.log('Total jobs before filtering:', jobs.length);
     
@@ -84,7 +91,7 @@ function App() {
     
     console.log(`Filtered ${filtered.length} jobs out of ${jobs.length} total jobs`);
     setFilteredJobs(filtered);
-  }, [filters, jobs]);
+  }, [filters, jobs, filtersActive]);
   
   // Debugging effect
   useEffect(() => {
@@ -93,6 +100,15 @@ function App() {
   }, [jobs, filteredJobs]);
 
   const handleFilterChange = useCallback((newFilters) => {
+    // Check if any filter has a non-default value
+    const hasActiveFilters = 
+      newFilters.query !== '' ||
+      newFilters.location !== '' ||
+      newFilters.type !== '' ||
+      newFilters.salaryMin !== 0 ||
+      newFilters.salaryMax !== 200;
+    
+    setFiltersActive(hasActiveFilters);
     setFilters(newFilters);
   }, []);
   
