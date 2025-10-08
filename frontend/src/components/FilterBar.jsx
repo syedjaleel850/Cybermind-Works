@@ -2,7 +2,7 @@
 import React, { useState, useCallback, useEffect } from "react";
 import searchIcon from "../assets/search.png";
 import locationIcon from "../assets/Location.png";
-import vectorIcon from "../assets/vector.png";
+import vectorIcon from "../assets/Vector.png";
 import SalaryRangeSlider from "./SalaryRangeSlider";
 
 const FilterBar = ({ onFilterChange = () => {} }) => {
