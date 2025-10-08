@@ -11,7 +11,18 @@ dotenv.config();
 const app = express();
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/mern_app';
 
-app.use(cors());
+// Configure CORS with specific origin
+const corsOptions = {
+  origin: [
+    'https://cybermind-works-1.onrender.com', // Frontend URL
+    'http://localhost:5173' // For local development
+  ],
+  methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+  credentials: true,
+  optionsSuccessStatus: 204
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(morgan('dev'));
 
