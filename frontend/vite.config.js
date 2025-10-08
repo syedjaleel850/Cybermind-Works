@@ -10,17 +10,12 @@ export default defineConfig(({ mode }) => {
     server: {
       host: true,
       proxy: {
+        // Simple proxy for all API requests
         '/api': {
-          target: env.VITE_BACKEND_URL || 'https://cybermind-works-rm3w.onrender.com',
+          target: 'https://cybermind-works-rm3w.onrender.com',
           changeOrigin: true,
           secure: false,
           rewrite: (path) => path
-        },
-        // Add a catch-all for development
-        '^/api/.*': {
-          target: env.VITE_BACKEND_URL || 'https://cybermind-works-rm3w.onrender.com',
-          changeOrigin: true,
-          secure: false
         }
       }
     },

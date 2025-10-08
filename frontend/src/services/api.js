@@ -1,13 +1,17 @@
 import axios from 'axios';
 
 // API service for job management
-// For production, set VITE_BACKEND_URL in your .env file
-// For example: VITE_BACKEND_URL='https://cybermind-works-rm3w.onrender.com'
-const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || 'https://cybermind-works-rm3w.onrender.com';
+// In development, the Vite proxy will handle the API prefix
+// In production, use the full URL from environment variables
+const isDevelopment = import.meta.env.DEV;
+const API_BASE_URL = isDevelopment 
+  ? ''  // Vite proxy will handle the base URL in development
+  : (import.meta.env.VITE_BACKEND_URL || 'https://cybermind-works-rm3w.onrender.com');
 
 // Create axios instance with default config
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
+  withCredentials: false,
   headers: {
     'Content-Type': 'application/json',
   },
