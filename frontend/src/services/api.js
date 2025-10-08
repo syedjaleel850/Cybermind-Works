@@ -1,16 +1,20 @@
 import axios from 'axios';
 
 // API service for job management
-// Use relative URL to work with Vite proxy and ngrok
-const API_BASE_URL = '/api';
+// Use environment variable for base URL with fallback to relative URL
+const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || '/api';
+
+// Determine if we're using a full URL or a relative path
+const isFullUrl = API_BASE_URL.startsWith('http');
 
 // Create axios instance with default config
 const apiClient = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: isFullUrl ? API_BASE_URL : '/api',
   headers: {
     'Content-Type': 'application/json',
   },
   timeout: 10000, // 10 second timeout
+  withCredentials: !isFullUrl, // Only send credentials for same-origin requests
 });
 
 // Add response interceptor for better error handling
