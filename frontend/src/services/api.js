@@ -15,7 +15,7 @@ const apiClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 10000, // 10 second timeout
+  timeout: 100000, // 30 second timeout to accommodate render.com cold starts
   withCredentials: false,
 });
 
